@@ -1,0 +1,75 @@
+const int pinA = 21;
+const int pinB = 22;
+const int mosfetGate = 25;
+const int debugLED = 18;
+
+const int stateDelay = 1000;
+const int sleepTime = 2000;
+
+void setup() {
+  Serial.begin(115200);
+  delay(200);
+  
+  pinMode(pinA, OUTPUT);
+  pinMode(pinB, OUTPUT);
+  pinMode(mosfetGate, OUTPUT);
+  pinMode(debugLED, OUTPUT);
+  
+  digitalWrite(mosfetGate, HIGH);
+  digitalWrite(debugLED, HIGH);
+  digitalWrite(pinA, LOW);
+  digitalWrite(pinB, LOW);
+  
+  Serial.println("\nESP32 Logic Circuit Test");
+  Serial.println("Expected: LED1→LED2→LED3→LED4 sequence\n");
+  delay(2000);
+}
+
+void loop() {
+  digitalWrite(mosfetGate, HIGH);
+  digitalWrite(debugLED, HIGH);
+  
+  Serial.println("=== Forward Sequence ===");
+  
+  setState(0, 0, "LED1 ON (A=0, B=0)");
+  delay(stateDelay);
+  
+  setState(1, 0, "LED2 ON (A=1, B=0)");
+  delay(stateDelay);
+  
+  setState(0, 1, "LED3 ON (A=0, B=1)");
+  delay(stateDelay);
+  
+  setState(1, 1, "LED4 ON (A=1, B=1)");
+  delay(stateDelay);
+  
+  Serial.println("\n=== Reverse Sequence ===");
+  
+  setState(1, 1, "LED4");
+  delay(stateDelay);
+  
+  setState(0, 1, "LED3");
+  delay(stateDelay);
+  
+  setState(1, 0, "LED2");
+  delay(stateDelay);
+  
+  setState(0, 0, "LED1");
+  delay(stateDelay);
+  
+  Serial.println("\n=== SLEEP MODE ===");
+  digitalWrite(mosfetGate, LOW);
+  digitalWrite(debugLED, LOW);
+  delay(sleepTime);
+  
+  Serial.println("=== WAKEUP ===\n");
+  digitalWrite(mosfetGate, HIGH);
+  digitalWrite(debugLED, HIGH);
+  delay(500);
+}
+
+void setState(bool a, bool b, const char* msg) {
+  digitalWrite(pinA, a);
+  digitalWrite(pinB, b);
+  Serial.println(msg);
+}
